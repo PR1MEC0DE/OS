@@ -1,0 +1,18 @@
+Lab 13: Semaphores in Your Own Kernel (xv6)
+Student: Boltunov Igor  Group: FAF-241
+
+Answers to the "Observe" boxes (write in notes.txt), Part 3.
+
+1. Without the lock, why do the letters mix? (How many system calls does one line cost?)
+   One line = 32 write(1, p, 1) calls (one letter per write). Between any two writes, the kernel can switch to the other process, so the letters of the two processes interleave. Each letter is a separate system call, and the scheduler can preempt between them.
+
+2. With the lock every line is whole. Which two lines of mix.c make one line a critical section?
+   sem_down(3); before the letter-writing loop and sem_up(3); after it. The semaphore (started at 1) acts as a mutex: only one process is inside the loop at a time, so its 32 writes are consecutive.
+
+3. In sem_down the test is "while (s->value == 0)", not "if". Why can a process wake up and still find 0?
+   Because wakeup(s) wakes ALL processes sleeping on s. If several were waiting and only one unit is posted, only one can proceed; the others wake up, re-check while (s->value == 0), find it still 0, and go back to sleep. Also, another process could grab the unit between wakeup and re-acquiring the lock.
+
+4. sem_down calls release(&s->lock) BEFORE sleep(). What would go wrong if it slept holding the spinlock?
+   sem_up needs acquire(&s->lock) to increment the value and call wakeup. If sem_down held the spinlock while sleeping, sem_up would spin forever trying to acquire the same lock -> deadlock. Also, holding a spinlock across sleep can deadlock the entire CPU/core.
+
+Deliverable: modified xv6 tree with semtest printing semtest: OK. Key new/modified files: kernel/sem.c (new), user/semtest.c, user/mix.c, kernel/syscall.h, user/user.h, user/usys.pl, kernel/syscall.c, Makefile (OBJS + UPROGS).
