@@ -1,0 +1,18 @@
+Lab 10: Add Your Own System Call: trace (xv6)
+Student: Boltunov Igor  Group: FAF-241
+
+Answers to the "Observe" boxes (write in notes.txt), Part 3.
+
+1. In trace 32 grep hello README why do you see only read, and not open or close?
+   Because mask 32 has only bit 5 set, and bit 5 is SYS_read. open (15) and close (21) have their bits off in mask 32, so their calls are not printed. The kernel prints a call only when ((trace_mask >> num) & 1) is true.
+
+2. In forkforkfork, three different pids print lines. Which line of code from Part 2 makes that possible?
+   np->trace_mask = p->trace_mask; in fork() (kernel/proc.c). Children inherit the parent's trace mask, so each forked process prints its own calls with its own pid.
+
+3. In trace 65536 echo hi the trace line is printed between "hi" and the new line. Why? (How many times does echo call write?)
+   echo calls write twice: write(1, "hi", 2) and write(1, "\n", 1). The trace line is printed in syscall() AFTER the system call function returns (the return value is already in a0), so it appears right after "hi" is printed but before the newline write completes.
+
+4. Which mask traces both open (15) and close (21), and nothing else?
+   Mask = 2^15 + 2^21 = 32768 + 2097152 = 2129920.
+
+Deliverable: modified xv6 tree with trace working (trace 32 grep hello README prints read calls 1023, 965, 453, 0). Key new/modified files: user/trace.c, kernel/syscall.h, user/user.h, user/usys.pl, kernel/proc.h, kernel/sysproc.c, kernel/syscall.c, kernel/proc.c, Makefile.
