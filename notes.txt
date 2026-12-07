@@ -1,0 +1,9 @@
+Lab 18: A User-Level Thread Switch (xv6)
+Student: Boltunov Igor  Group: FAF-241
+
+Answer to the "Observe" box (write in notes.txt), Part 2.
+
+What exactly does thread_switch save and load? Why is ra the register that makes execution continue in the other thread?
+thread_switch saves all callee-saved registers of the current thread (ra, sp, s0-s11) into the old thread's context (a0), then loads the same registers from the new thread's context (a1), then executes ret. ra holds the return address. When thread_switch executes ret at the end, it jumps to the new thread's ra - which was set to the thread function in thread_create (for the first switch) or to the point after thread_yield (for subsequent switches). So ret transfers control into the other thread, resuming it exactly where it left off. sp is also loaded so the new thread uses its own stack.
+
+Deliverable: user/uthread.c, user/uthread_switch.S, Makefile UPROGS line + build rule. uthread verified in qemu: three threads take turns counting to 99 and exit cleanly.
